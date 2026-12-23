@@ -30,7 +30,7 @@ def get_staff_profile(user=None):
         
     staff = frappe.db.get_all("Staff Master", filters={"user": user, "status": "Active"}, fields=["name", "employee_name", "staff_category", "access"], ignore_permissions=True)
     if not staff:
-        frappe.throw(_("Staff profile not found for current user."), frappe.PermissionError)
+        frappe.throw(_("Staff profile not found for current user: {0}").format(user), frappe.PermissionError)
         
     setattr(frappe.local, cache_key, staff[0])
     return staff[0]
@@ -106,6 +106,28 @@ def get_logged_in_staff_profile():
 @frappe.whitelist(allow_guest=True)
 def get_staff_dashboard():
     try:
+        if is_admin():
+            categories = frappe.db.get_all("Rule Category", filters={"is_active": 1}, pluck="name")
+            total_categories = len(categories)
+            
+            if not categories:
+                return return_success({"total_assigned_categories": 0, "total_assigned_rule_books": 0, "total_rules": 0})
+                
+            rule_books = frappe.db.get_all("Rule Book", filters={"rule_category": ("in", categories), "is_active": 1})
+            total_rule_books = len(rule_books)
+            
+            rule_book_names = [rb.name for rb in rule_books]
+            if not rule_book_names:
+                total_rules = 0
+            else:
+                total_rules = frappe.db.count("Rule List", filters={"parent": ("in", rule_book_names)})
+                
+            return return_success({
+                "total_assigned_categories": total_categories,
+                "total_assigned_rule_books": total_rule_books,
+                "total_rules": total_rules
+            })
+
         staff = get_staff_profile()
         doc = frappe.get_doc("Staff Master", staff.name)
         

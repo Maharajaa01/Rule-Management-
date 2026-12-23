@@ -1,5 +1,7 @@
 {
  "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
  "autoname": "field:category_name",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
@@ -40,7 +42,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-12 15:08:18.770558",
+ "modified": "2026-07-13 13:26:41.108262",
  "modified_by": "Administrator",
  "module": "Rule Management",
  "name": "Rule Category",
